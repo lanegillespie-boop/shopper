@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sale Watch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet shop tool, read on a phone between rides.
+   IDEA: the price tags on a bike shop's clearance rack.
+   PICTURE: the live count of buyable sale options, big, on a quiet trail-map surface (faint contours over fine grain).
+   COLOUR and TYPE: ink and white, tag yellow as the one field, red only for "new". Barlow Condensed + Inter.
+   LAYOUT: status band on top, then a single column of alert tags, newest first. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f1f1f1);--mute:light-dark(#5d5d5d,#a4a4a4);--line:light-dark(#e6e6e6,#2a2a2a);--tag:#ffd23f;--tagink:#141414;--new:light-dark(#6d28d9,#b69cff);--trek:#bb1b20;--hdr:light-dark(#eeede9,#1a1a1a);--contour:light-dark(rgba(0,0,0,.075),rgba(255,255,255,.07));--statbg:light-dark(rgba(255,255,255,.78),rgba(255,255,255,.05));--inc:light-dark(#121212,#f1f1f1);--back:light-dark(#0b7a43,#4fd18b);--drop:light-dark(#1d4ed8,#7aa2ff);--card:light-dark(#fafafa,#1a1a1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;letter-spacing:.01em}
+.top{color:var(--ink);padding:clamp(20px,3vw,36px) max(5vw,16px);border-bottom:1px solid var(--line);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 .22 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),repeating-radial-gradient(circle at 96% 8%,transparent 0 36px,var(--contour) 37.5px,transparent 39px 40px),var(--hdr)}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0;font-size:16px;max-width:60ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:8px}
+.stat{background:var(--statbg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;backdrop-filter:blur(2px)}
+.stat .big{font-size:clamp(32px,7vw,46px);line-height:1}
+.stat span{display:block;font-size:13px}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.note{color:var(--mute);font-size:14px;margin:0 0 18px}
+.run{margin:0 0 28px}
+.run h2{font-size:22px;margin:0 0 4px}
+.run .cnt{color:var(--mute);font-size:14px;margin:0 0 10px}
+.tag{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px 10px 10px 10px;padding:12px 14px 12px 26px;margin:0 0 10px}
+.tag::before{content:"";position:absolute;left:9px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.pick::before{display:none}.pick{padding-left:14px}
+.tag a{color:var(--ink);font-weight:600;text-decoration:none}
+.tag a:hover,.tag a:focus-visible{text-decoration:underline}
+.price{text-align:right;white-space:nowrap}
+.price .big{font-size:26px;line-height:1}
+.price s{color:var(--mute);font-size:13px;display:block}
+.mk{display:block;font-size:13px;color:var(--mute);white-space:nowrap}
+.off{display:inline-block;background:var(--tag);color:var(--tagink);font-weight:600;font-size:13px;border-radius:4px;padding:0 6px;margin-top:4px}
+.meta{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.k{font-size:13px;font-weight:600;border-radius:4px;padding:1px 7px;margin-right:6px;white-space:nowrap;color:#fff}
+.st{font-size:13px;font-weight:600;border-radius:4px;padding:1px 7px;margin-right:8px;background:var(--tag);color:var(--tagink);vertical-align:middle;font-family:Inter,sans-serif}
+.k.new{background:var(--new);color:var(--bg)}
+.st.trek{background:var(--trek);color:#fff}.st.incycle{background:var(--inc);color:var(--bg)}
+.store .st{font-size:16px;padding:2px 10px}
+.k.back{background:var(--back);color:var(--bg)}.k.drop{background:var(--drop);color:var(--bg)}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:22px;color:var(--mute)}
+.err{background:light-dark(#fde8ea,#3a1418);border-radius:10px;padding:12px 14px;margin:0 0 18px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 16px;overflow-x:auto}
+.tab{appearance:none;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:600 16px/1 Inter,system-ui,sans-serif;padding:12px 14px 11px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.tab:focus-visible,.chip:focus-visible{outline:2px solid var(--drop);outline-offset:2px}
+.tab .n{font-weight:500;color:var(--mute);margin-left:6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:500 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.trek[aria-pressed=true]{background:var(--trek);border-color:var(--trek);color:#fff}
+.chip.incycle[aria-pressed=true]{background:var(--inc);border-color:var(--inc);color:var(--bg)}
+.pick .why{grid-column:1/-1;font-size:15px;margin:2px 0 0}
+.score{display:inline-block;font:700 14px/1 Inter,system-ui,sans-serif;border-radius:4px;padding:3px 7px;margin-right:6px;background:light-dark(#e9f6ee,#16301f);color:var(--back);vertical-align:1px}
+.fresh{font-size:12px;font-weight:600;border-radius:4px;padding:1px 6px;margin-left:6px;background:var(--new);color:var(--bg)}
+.hide,#scoreRow.hide{display:none}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:16px}
+@media(max-width:820px){.strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.strip .sc{padding:6px 8px}.strip .sc small{grid-column:1/-1;text-align:left}.strip .sc .big{font-size:22px}.strip .sc b{font-size:12px;white-space:normal}}
+@media(max-width:330px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sc{background:var(--statbg);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:7px 10px;backdrop-filter:blur(2px);display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:2px 8px}
+.sc b{grid-column:1/-1;font:600 13px/1.2 Inter,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc .big{font-size:26px;line-height:1}
+.sc small{font-size:12px;color:var(--mute);text-align:right;white-space:nowrap}
+.sc.bad small{color:light-dark(#b42318,#ff8a80)}
+.filters{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:2px 14px;margin:0 0 16px}
+.frow{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0}
+.frow+.frow{border-top:1px solid var(--line)}
+.flab{font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.filters .chip,.filters .dd summary{background:var(--bg)}
+.filters .chip[aria-pressed=true]{background:var(--ink)}
+.filters .chip.s[aria-pressed=true]{background:var(--c)}
+.seg{display:inline-flex;gap:0;flex-wrap:nowrap;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--bg);width:max-content;max-width:100%}
+.filters .seg .chip{border:0;background:transparent;padding:4px 12px;white-space:nowrap}
+.filters .seg .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){.frow{grid-template-columns:minmax(0,1fr);gap:7px}}
+.chip.s[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.chip.s.ink[aria-pressed=true]{color:#141414}
+.chip.s::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px;transition:opacity .22s ease}
+.chip.s[aria-pressed=true]{padding-left:5px;padding-right:19px}
+.chip.s[aria-pressed=true]::before{opacity:0}
+@media(prefers-reduced-motion:no-preference){.chip.s{transition:padding .22s ease,background-color .22s ease,color .22s ease,border-color .22s ease}}
+.badge{font-size:13px;font-weight:600;border-radius:4px;padding:1px 7px;margin-right:8px;background:var(--c);color:#fff;vertical-align:middle;font-family:Inter,sans-serif;white-space:nowrap}
+.badge.ink{color:#141414}
+.badge,.chip.s::before{box-shadow:0 0 0 1px var(--o,transparent)}
+.chip.s[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--o,transparent)}
+.run .tag,.pick,.sc{box-shadow:-1px 0 0 var(--o,transparent)}
+.run .tag,.pick,#feed>.tag{border-left:4px solid var(--c)}
+.srch{display:flex;gap:8px;flex-wrap:wrap}
+.srch input,.srch select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px;font:500 15px/1.2 Inter,system-ui,sans-serif}
+.srch input{flex:1 1 220px}
+.srch input:focus-visible,.srch select:focus-visible{outline:2px solid var(--drop);outline-offset:1px}
+.dd{position:relative}
+.dd summary{list-style:none;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font:500 14px/1.2 Inter,system-ui,sans-serif;display:inline-flex;gap:8px;align-items:center}
+.dd summary::-webkit-details-marker{display:none}
+.dd[open] summary,.dd.on summary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dd summary:focus-visible{outline:2px solid var(--drop);outline-offset:2px}
+.dd .panel{position:absolute;z-index:5;top:calc(100% + 6px);left:0;width:max-content;max-width:calc(100vw - 32px);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.dd .cols{columns:3 172px;column-gap:20px}
+.dd .grp{break-inside:avoid;margin:0 0 10px}
+.dd .grp h3{margin:0 0 2px;padding:0 6px;font:600 11px/1.6 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.dd label{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:6px;font-size:14px;cursor:pointer;white-space:nowrap}
+.dd label.zero{opacity:.45}
+.dd label:hover{background:var(--card)}
+.dd label .c{margin-left:auto;color:var(--mute);font-size:13px}
+.dd input{accent-color:var(--ink);width:16px;height:16px}
+.dd .acts{display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line);margin-top:2px;padding-top:10px}
+.dd .acts button{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer}
+.chip .c{opacity:.6;margin-left:5px;font-weight:400}
+.actv{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip.x{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.x .xx{margin-left:6px;opacity:.7}
+.dd .panel.deal{width:min(440px,calc(100vw - 32px))}
+.rgrid{margin:2px 4px 10px}
+.sl{margin:0 0 12px}
+.sl .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px}
+.sl .hd b{font-weight:500}
+.sl .hd span{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl .hd span.on{color:var(--ink);font-weight:600}
+.dual{position:relative;height:32px;--a:0;--b:1}
+.dual .trk,.dual .fill{position:absolute;top:14px;height:4px;border-radius:2px}
+.dual .trk{left:12px;right:12px;background:var(--line)}
+.dual .fill{left:calc(12px + (100% - 24px) * var(--a));width:calc((100% - 24px) * (var(--b) - var(--a)));background:var(--ink)}
+.dual input{position:absolute;left:0;top:0;width:100%;height:32px;margin:0;padding:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;z-index:2}
+.dual input.lo{z-index:1}.dual input.lo.top{z-index:3}
+.dual input::-webkit-slider-runnable-track{background:none;height:32px;border:0}
+.dual input::-moz-range-track{background:none;border:0}
+.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:24px;height:24px;margin-top:4px;border-radius:50%;background:var(--bg);border:2px solid var(--ink);cursor:grab;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.dual input::-moz-range-thumb{pointer-events:auto;width:20px;height:20px;border-radius:50%;background:var(--bg);border:2px solid var(--ink);cursor:grab;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.dual input:active::-webkit-slider-thumb{cursor:grabbing}
+.dual input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--drop);outline-offset:2px}
+.dual input:focus-visible::-moz-range-thumb{outline:2px solid var(--drop);outline-offset:2px}
+.rhint{font-size:12px;color:var(--mute);margin:0}
+@media(max-width:480px){.dd .panel,.dd .panel.deal{max-width:calc(100vw - 72px);width:calc(100vw - 72px)}}
+@media(max-width:600px){.tag{grid-template-columns:minmax(0,1fr)}.price{text-align:left}.price s,.price .mk{display:inline;margin-left:6px}.price .off{margin-left:8px}}
+@media(prefers-reduced-motion:no-preference){.tag{animation:in .3s ease-out both}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:var(--bg)}
+.gate form{width:min(360px,100%);border:1px solid var(--line);border-radius:14px;background:var(--card);padding:24px}
+.gate h2{font-size:32px;margin:0 0 6px}
+.gate p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.gate input{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;font:500 16px Inter,system-ui,sans-serif}
+.gate button{margin-top:12px;width:100%;appearance:none;border:0;border-radius:10px;padding:10px 12px;background:var(--ink);color:var(--bg);font:600 16px Inter,system-ui,sans-serif;cursor:pointer}
+.gate .bad{color:light-dark(#b42318,#ff8a80);min-height:1.4em;margin:8px 0 0;font-size:14px}
+</style>
+</head>
+<body>
+<div class="gate" id="gate"><form id="gateForm"><h2>Sale Watch</h2><p>Enter the password to see the alerts and picks.</p>
+<label for="pw" class="flab">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+<button type="submit">Open</button><p class="bad" id="gateMsg" role="alert"></p></form></div>
+<header class="top"><div class="wrap">
+  <h1>Sale Watch</h1>
+  <div class="strip" id="strip" aria-label="Sale items you can buy now, by shop"></div>
+</div></header>
+<main class="band"><div class="wrap">
+  <p class="note" id="last">Loading…</p>
+  <div id="errs"></div>
+  <div class="filters">
+    <div class="frow"><label class="flab" for="q">Search</label><div class="srch"><input id="q" type="search" placeholder="Words in the title, e.g. Shimano" autocomplete="off" spellcheck="false"><select id="sort" aria-label="Sort"><option value="def">Default order</option><option value="new">Newest</option><option value="now">Lowest price</option><option value="nowd">Highest price</option><option value="off">Biggest % off</option><option value="save">Biggest $ saved</option></select></div></div>
+    <div class="frow"><span class="flab" id="lab-as">Shops</span><div class="chips stores" data-group="aStore" aria-labelledby="lab-as"></div></div>
+    <div class="frow"><span class="flab">Type</span><div><details class="dd" id="typeDD"><summary><span id="typeLabel">All product types</span><span class="caret" aria-hidden="true">▾</span></summary><div class="panel" id="typePanel" role="group" aria-label="Product types"></div></details></div></div>
+    <div class="frow"><span class="flab" id="lab-deal">Deal</span><div class="actv" role="group" aria-labelledby="lab-deal"><details class="dd" id="dealDD"><summary><span id="dealLabel">Price &amp; discount</span><span class="caret" aria-hidden="true">▾</span></summary><div class="panel deal" id="dealPanel" role="group" aria-label="Price and discount ranges"></div></details><span class="actv" id="dealChips"></span></div></div>
+    <div class="frow" id="scoreRow"><span class="flab" id="lab-sc">Score</span><div class="chips seg" data-group="pMin" aria-labelledby="lab-sc"><button class="chip" data-v="0" aria-pressed="false">All picks</button><button class="chip" data-v="7" aria-pressed="true">Strong (7+)</button><button class="chip" data-v="8" aria-pressed="false">Top (8+)</button></div></div>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Views">
+    <button class="tab" role="tab" id="tab-alerts" aria-controls="pane-alerts" aria-selected="true" data-tab="alerts">Sale alerts</button>
+    <button class="tab" role="tab" id="tab-picks" aria-controls="pane-picks" aria-selected="false" data-tab="picks">Picks for you<span class="n" id="pickN"></span></button>
+  </div>
+  <section id="pane-alerts" role="tabpanel" aria-labelledby="tab-alerts">
+    <div id="feed"></div>
+  </section>
+  <section id="pane-picks" role="tabpanel" aria-labelledby="tab-picks" class="hide">
+    <p class="note">Items I think are worth buying for vintage '90s MTB work and flips: tools you'd use, 26" tires and tubes, cables, saddles, posts, grips, pedals, bags, cages. Score blends how useful it is to you with how deep the discount is. For Gringineer, which rarely discounts, the “discount” is a rough comparison with typical eBay prices. Prices are from when the item was found, so check the link for current stock.</p>
+    <div id="picks"></div>
+  </section>
+</div></main>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const money = c => typeof c === "number" && c >= 0 ? "$" + (c / 100).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}) : "?";
+  const when = ts => { const d = new Date(ts); return isNaN(d) ? esc(ts) : d.toLocaleString(undefined, {weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"}); };
+  const day = ts => { const d = new Date(ts); return isNaN(d) ? "" : d.toLocaleDateString(undefined, {month:"short", day:"numeric"}); };
+  const KIND = {new: "New to sale", back: "Back in stock", drop: "Price drop"};
+  const kindName = (st, k) => k === "new" && SBY[st] && SBY[st].listings ? "New listing" : (KIND[k] || k);
+  const safeUrl = u => typeof u === "string" && u.startsWith("https://") ? u : "#";
+  const STORES = [
+    {k: "trek", n: "Trek", doc: "status", c: "#d92d20"},
+    {k: "veloorange", n: "Velo Orange", doc: "status_veloorange", c: "#f07a1a", ink: true},
+    {k: "treefort", n: "Tree Fort", doc: "status_treefort", c: "#f2c616", ink: true},
+    {k: "gringineer", n: "Gringineer", doc: "status_gringineer", c: "#a6d12c", ink: true, listings: true},
+    {k: "rei", n: "REI", doc: "status_rei", c: "#22893a"},
+    {k: "jenson", n: "Jenson USA", doc: "status_jenson", c: "#0d9488"},
+    {k: "cambria", n: "Cambria", doc: "status_cambria", c: "#38bdf8", ink: true},
+    {k: "bicyclewarehouse", n: "Bicycle Warehouse", s: "Bike Warehouse", doc: "status_bicyclewarehouse", c: "#2556e0"},
+    {k: "universal", n: "Universal", doc: "status_universal", c: "#7b3fe4"},
+    {k: "racycles", n: "RA Cycles", doc: "status_racycles", c: "#c026d3"},
+    {k: "365cycles", n: "365 Cycles", doc: "status_365cycles", c: "#ff5c9a", ink: true},
+    {k: "incycle", n: "inCycle", doc: "status_incycle", c: "#ffffff", ink: true, white: true}];
+  const SBY = Object.fromEntries(STORES.map(x => [x.k, x]));
+  const storeOf = x => SBY[x] ? x : "trek";
+  const STORE = Object.fromEntries(STORES.map(x => [x.k, x.n]));
+  const cv = k => `--c:${SBY[k].c}` + (SBY[k].white ? ";--o:#8f8f8f" : ";--o:transparent");
+  const badge = k => `<span class="badge${SBY[k].ink ? " ink" : ""}" style="${cv(k)}">${esc(STORE[k])}</span>`;
+  const statusOf = {};
+  const MULTI = new Set(["aStore"]);
+  const selOf = key => state[key] === "all" ? null : new Set(state[key].split(",").filter(Boolean));
+  const inSel = (key, k) => { const s = selOf(key); return !s || s.has(k); };
+  const store = (k, v) => { try { if (v === undefined) return localStorage.getItem("sw:" + k); localStorage.setItem("sw:" + k, v); } catch (e) { return null; } };
+  const state = { q: "", sort: store("sort") || "def", tab: store("tab") || "alerts", aStore: store("aStore2") || "all", pStore: store("pStore2") || "all", pMin: store("pMin") || "7", pType: store("pType2") || "all" };
+  // Price & discount ranges: each is [min, max] with null for "no limit". Dollars for prices, percent for % off.
+  const RF = [{k: "now", n: "Sale price", c: "Sale", u: "$"}, {k: "was", n: "Original price", c: "Orig.", u: "$"}, {k: "save", n: "$ saved", c: "Saves", u: "$"}, {k: "off", n: "% off", c: "Off", u: "%"}];
+  let rng = {}; try { rng = JSON.parse(store("rng") || "{}") || {}; } catch (e) { rng = {}; }
+  if (store("rng") == null) { const lo = +(store("aLo") || 0), hi = +(store("aHi") ?? 100); if (lo > 0 || hi < 100) rng.off = [lo > 0 ? lo : null, hi < 100 ? hi : null]; }
+  const valOf = (i, k) => { const was = i.was || i.market || null, now = typeof i.now === "number" && i.now >= 0 ? i.now : null;
+    return k === "now" ? (now == null ? null : now / 100) : k === "was" ? (was ? was / 100 : null) : k === "save" ? (was && now != null ? (was - now) / 100 : null) : (i.off ?? null); };
+  const okOff = i => RF.every(f => { const r = rng[f.k]; if (!r) return true; const v = valOf(i, f.k); return v != null && (r[0] == null || v >= r[0]) && (r[1] == null || v <= r[1]); });
+  const offOn = () => RF.some(f => rng[f.k]);
+  const TYPES = ["Tires", "Tubes", "Wheels", "Drivetrain", "Brakes", "Cables & housing", "Tools", "Shop supplies", "Saddles", "Seatposts", "Cockpit", "Grips & tape", "Pedals", "Headsets", "Bottom brackets", "Accessories", "Bags", "Bottles & cages"];
+  const CAT_TAGS = {"Tires": ["Tires"], "Tubes": ["Tubes", "Shop supplies"], "Wheels": ["Wheels"], "Drivetrain": ["Drivetrain"], "Bottom brackets": ["Bottom brackets", "Drivetrain"], "Headsets": ["Headsets"], "Brakes": ["Brakes"], "Cables & housing": ["Cables & housing"], "Tools": ["Tools"], "Grips": ["Grips & tape", "Cockpit"], "Cockpit": ["Cockpit"], "Pedals": ["Pedals"], "Bags": ["Bags", "Accessories"], "Bottles & cages": ["Bottles & cages", "Accessories"], "Saddles": ["Saddles"], "Seatposts": ["Seatposts"]};
+  const isBB = p => p.cat === "Bottom brackets" || /bottom bracket|\bBB\b/i.test(p.name || "");
+  const SPLIT = {"Tires & tubes": p => p.cat === "Tubes" || /\btubes?\b/i.test(p.name || "") && !/\btires?\b/i.test(p.name || "") ? "Tubes" : "Tires", "Headsets & BBs": p => isBB(p) ? "Bottom brackets" : "Headsets", "Saddles & seatposts": p => p.cat === "Saddles" || /saddle/i.test(p.name || "") && !/seat ?post|clamp/i.test(p.name || "") ? "Saddles" : "Seatposts"};
+  const tagsOf = p => { const raw = Array.isArray(p.tags) && p.tags.length ? p.tags : (CAT_TAGS[p.cat] || [p.cat || "Other"]); return [...new Set(raw.map(t => SPLIT[t] ? SPLIT[t](p) : t))]; };
+  const typeSel = () => state.pType === "all" ? null : new Set(state.pType.split(",").filter(Boolean));
+  // Alerts carry no product type, so guess one from the name (and the shop's category when it has one).
+  const RULES = [
+    [/\bpumps?\b|inflator|\bco2\b/i, ["Tools", "Accessories"]],
+    [/tool|wrench|\bstand\b|pliers|cutter|bleed kit|socket|chain checker|truing|\bkey\b|\bkeys\b|spanner|lever set|tire levers?/i, ["Tools"]],
+    [/\blube|lubric|grease|cleaner|degreas|\boil\b|patch|sealant|bearing|ferrule|end caps?|crimps?/i, ["Shop supplies"]],
+    [/bottom bracket|\bBB\b/i, ["Bottom brackets", "Drivetrain"]],
+    [/headset/i, ["Headsets"]],
+    [/cable|housing/i, ["Cables & housing"]],
+    [/\btubes?\b/i, ["Tubes", "Shop supplies"]],
+    [/\btires?\b|\btyres?\b/i, ["Tires"]],
+    [/wheel|\brims?\b|\bhubs?\b|spokes?|skewer|thru.?axle/i, ["Wheels"]],
+    [/brake|rotor|caliper|\bpads?\b/i, ["Brakes"]],
+    [/cassette|freewheel|\bchains?\b|chainring|crank|derailleur|shift|\bcogs?\b|groupset|drivetrain|master link|pulley/i, ["Drivetrain"]],
+    [/seat ?post|dropper|seatpost clamp|seat clamp/i, ["Seatposts"]],
+    [/saddle/i, ["Saddles"]],
+    [/\bgrips?\b|bar tape/i, ["Grips & tape", "Cockpit"]],
+    [/handlebar|\bbars?\b|\bstems?\b|cockpit/i, ["Cockpit"]],
+    [/pedal/i, ["Pedals"]],
+    [/bottle|\bcages?\b/i, ["Bottles & cages", "Accessories"]],
+    [/\bbags?\b|\bpack\b|pannier/i, ["Bags", "Accessories"]],
+    [/light|\bbell\b|\block\b|mirror|fender|\brack\b|computer|kickstand|\bmounts?\b|accessor/i, ["Accessories"]]];
+  const alertTags = g => { for (const t of [g.name || "", g.cat || ""]) for (const [re, tags] of RULES) if (re.test(t)) return tags; return ["Other"]; };
+  const GROUPS0 = [["Wheels & tires", ["Tires", "Tubes", "Wheels"]], ["Drivetrain & brakes", ["Drivetrain", "Brakes", "Cables & housing"]], ["Contact points", ["Saddles", "Seatposts", "Grips & tape", "Pedals", "Cockpit"]], ["Bearings", ["Headsets", "Bottom brackets"]], ["Workshop", ["Tools", "Shop supplies"]], ["Carry & extras", ["Accessories", "Bags", "Bottles & cages"]]];
+  function buildTypes(cnt) {
+    const tsel = typeSel();
+    const names = [...Object.keys(cnt), ...(tsel ? [...tsel] : [])];
+    const GROUPS = GROUPS0.map(g => [g[0], g[1].slice()]);
+    const extra = [...new Set(names.filter(t => !TYPES.includes(t)))].sort((a, b) => a === "Other" ? 1 : b === "Other" ? -1 : a.localeCompare(b));
+    if (extra.length) GROUPS.push(["Other", extra]);
+    const item = t => `<label class="${cnt[t] ? "" : "zero"}"><input type="checkbox" value="${esc(t)}"${tsel && tsel.has(t) ? " checked" : ""}>${esc(t)}<span class="c">${cnt[t] || 0}</span></label>`;
+    $("typePanel").innerHTML = `<div class="cols">${GROUPS.map(([h, ts]) => `<div class="grp"><h3>${esc(h)}</h3>${ts.map(item).join("")}</div>`).join("")}</div><div class="acts"><button type="button" data-act="clear">Show all types</button><button type="button" data-act="done">Done</button></div>`;
+    $("typeLabel").textContent = !tsel ? "All product types" : tsel.size <= 2 ? [...tsel].join(" + ") : `${tsel.size} product types`;
+    $("typeDD").classList.toggle("on", !!tsel);
+  }
+  let eventDocs = [], pickDocs = [], eventsLoaded = false, picksLoaded = false;
+
+  function renderStatus() {
+    const short = ts => { const d = new Date(ts); if (isNaN(d)) return "?"; const t = d.toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"}); return d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString(undefined, {month: "short", day: "numeric"}) + " " + t; };
+    $("strip").innerHTML = STORES.map(x => { const s = statusOf[x.k];
+      const bad = s && s.last_error && (!s.ts || s.last_error_ts > s.ts);
+      return `<div class="sc${bad ? " bad" : ""}" style="${cv(x.k)}" title="${s ? esc(x.listings ? (s.listed_in_stock ?? "?") + " items listed; alerts on new listings, restocks and price cuts" : (s.buyable_sale_options ?? "?") + " buyable sale options") : ""}"><b title="${esc(x.n)}">${esc(x.s || x.n)}</b><span class="big">${s ? esc(s.products_with_buyable_sale ?? "–") : "–"}</span><small>${!s ? "not checked yet" : bad ? "check failed" : esc(short(s.ts))}</small></div>`; }).join("");
+    const errs = STORES.filter(x => { const s = statusOf[x.k]; return s && s.last_error && (!s.ts || s.last_error_ts > s.ts); });
+    $("errs").innerHTML = errs.map(x => `<div class="err">${esc(x.n)}'s latest check had a problem (${esc(when(statusOf[x.k].last_error_ts))}): ${esc(statusOf[x.k].last_error)}. Its previous snapshot was kept, so nothing is missed.</div>`).join("");
+    $("last").textContent = "Big number = sale items you can buy now at each shop (time = last check).";
+  }
+  const storeChips = g => { g.innerHTML = `<button class="chip" data-v="all">All shops</button>` + STORES.map(x => `<button class="chip s${x.ink ? " ink" : ""}" style="${cv(x.k)}" data-v="${x.k}">${esc(x.n)}</button>`).join(""); };
+  for (const g of document.querySelectorAll(".chips.stores")) storeChips(g);
+
+  // Search: every typed word must appear in the item's title (plain, case-insensitive, no fuzzy matching).
+  const qWords = () => state.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const okQ = name => { const w = qWords(); if (!w.length) return true; const t = String(name || "").toLowerCase(); return w.every(x => t.includes(x)); };
+  const SORTS = { now: (a, b) => (a.now ?? 1e12) - (b.now ?? 1e12), nowd: (a, b) => (b.now ?? -1) - (a.now ?? -1), off: (a, b) => (b.off || 0) - (a.off || 0), save: (a, b) => (valOf(b, "save") || 0) - (valOf(a, "save") || 0), new: (a, b) => String(b.ts || "").localeCompare(String(a.ts || "")) };
+  const cardOf = (g, st, items, ts) => {
+    const best = items.reduce((a, b) => (b.now ?? 1e12) < (a.now ?? 1e12) ? b : a);
+    const kinds = [...new Set(items.map(i => i.kind))].map(k => `<span class="k ${esc(k)}">${esc(kindName(st, k))}</span>`).join("");
+    const opts = items.map(i => esc(i.label || "One size") + (i.kind === "drop" && i.prev ? ` (was ${money(i.prev)})` : "")).join(", ");
+    return `<div class="tag"${ts ? ` style="${cv(st)}"` : ""}><div><a href="${esc(safeUrl(g.url))}" target="_blank" rel="noopener">${esc(g.name)}</a></div>
+      <div class="price"><span class="big">${money(best.now)}</span>${best.was ? `<s>${money(best.was)}</s>` : ""}${best.off ? `<span class="off">${esc(best.off)}% off</span>` : ""}</div>
+      <div class="meta">${ts ? badge(st) : ""}${kinds}${opts} · ${esc(alertTags(g).join(", "))}${ts ? " · " + esc(when(ts)) : ""}</div></div>`;
+  };
+  function renderFeed() {
+    if (!eventsLoaded) return;
+    const tsel = typeSel(), cnt = {};
+    const okType = g => !tsel || alertTags(g).some(t => tsel.has(t));
+    const docs = eventDocs.map(d => d.data() || {}).filter(e => inSel("aStore", storeOf(e.store)));
+    for (const e of docs) for (const g of e.groups || []) if (okQ(g.name) && (g.items || []).some(okOff)) for (const t of alertTags(g)) cnt[t] = (cnt[t] || 0) + 1;
+    if (state.tab === "alerts") buildTypes(cnt);
+    const narrowed = offOn() || !!tsel || qWords().length > 0;
+    if (qWords().length || state.sort !== "def") {
+      // Flat results: one row per product (its most recent alert), sorted as chosen.
+      const seen = new Map();
+      for (const e of docs) { const st = storeOf(e.store);
+        for (const g of e.groups || []) { if (!okQ(g.name) || !okType(g)) continue;
+          const items = (g.items || []).filter(okOff); if (!items.length) continue;
+          const key = st + "|" + (g.pid || g.name); const prev = seen.get(key);
+          if (prev && String(prev.ts) >= String(e.ts)) continue;
+          const best = items.reduce((a, b) => (b.now ?? 1e12) < (a.now ?? 1e12) ? b : a);
+          seen.set(key, { g, st, items, ts: e.ts, now: best.now, was: best.was, off: best.off || 0 }); } }
+      const rows = [...seen.values()].sort(SORTS[state.sort] || SORTS.new);
+      const cap = 300;
+      $("feed").innerHTML = rows.length ? `<p class="cnt">${rows.length} item${rows.length === 1 ? "" : "s"}${qWords().length ? ` matching “${esc(state.q.trim())}”` : ""}${rows.length > cap ? ` · showing the first ${cap}` : ""} · from the last ${docs.length} checks with alerts</p>` + rows.slice(0, cap).map(r => cardOf(r.g, r.st, r.items, r.ts)).join("")
+        : `<div class="empty">No alerts match${qWords().length ? ` “${esc(state.q.trim())}”` : ""} with these filters.</div>`;
+      return;
+    }
+    const html = docs.slice(0, 60).map(e => {
+      const c = e.counts || {}; const st = storeOf(e.store);
+      const parts = ["new","back","drop"].filter(k => c[k]).map(k => { const t = kindName(st, k).toLowerCase(); return `${c[k]} ${t === "new listing" && c[k] > 1 ? "new listings" : t}`; });
+      let shown = 0;
+      const tags = (e.groups || []).map(g => {
+        if (!okType(g)) return "";
+        const items = (g.items || []).filter(okOff); if (!items.length) return "";
+        shown++;
+        return cardOf(g, st, items, null);
+      }).join("");
+      if (!shown) return "";
+      return `<section class="run" style="${cv(st)}"><h2>${badge(st)}${esc(when(e.ts))}</h2><p class="cnt">${esc(parts.join(" · ") || "changes")}${e.more ? ` · plus ${esc(e.more)} more not shown` : ""}${narrowed ? ` · ${shown} match your filters` : ""}</p>${tags}</section>`;
+    }).join("");
+    $("feed").innerHTML = html || `<div class="empty">${eventDocs.length ? (narrowed ? "No alerts match these filters. Try loosening the price and discount ranges or adding product types." : "No alerts for these shops yet.") : "No alerts yet. Each check compares against the last one; anything new to the sale, back in stock, or cheaper shows up here."}</div>`;
+  }
+
+  function renderPicks() {
+    if (!picksLoaded) return;
+    const all = pickDocs.map(d => d.data() || {}).filter(p => p.status !== "gone");
+    $("pickN").textContent = all.length ? String(all.length) : "";
+    const min = Number(state.pMin) || 0;
+    const base = all.filter(p => inSel("aStore", storeOf(p.store)) && (Number(p.score) || 0) >= min && okOff(p) && okQ(p.name));
+    const cnt = {}; for (const p of base) for (const t of tagsOf(p)) cnt[t] = (cnt[t] || 0) + 1;
+    if (state.tab === "picks") buildTypes(cnt);
+    const tsel = typeSel();
+    const list = base.filter(p => !tsel || tagsOf(p).some(t => tsel.has(t)))
+      .sort(SORTS[state.sort] ? (a, b) => SORTS[state.sort](a, b) || (b.score || 0) - (a.score || 0) : (a, b) => (b.score || 0) - (a.score || 0) || (b.off || 0) - (a.off || 0));
+    if (!list.length) { $("picks").innerHTML = `<div class="empty">${all.length ? (qWords().length ? `No picks match “${esc(state.q.trim())}” with these filters.` : "No picks match these filters. Try “All picks” or widen the % off range.") : "No picks yet."}</div>`; return; }
+    const recent = Date.now() - 3 * 864e5;
+    $("picks").innerHTML = list.map(p => {
+      const st = storeOf(p.store);
+      const isNew = p.source !== "backfill" && new Date(p.ts).getTime() > recent;
+      return `<div class="tag pick" style="${cv(st)}"><div><span class="score" title="Score out of 10">${esc(Number(p.score).toFixed(1))}</span><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.name)}</a>${isNew ? `<span class="fresh">New</span>` : ""}</div>
+        <div class="price"><span class="big">${money(p.now)}</span>${p.market ? `<span class="mk">≈ ${money(p.market)} on eBay</span>` : p.was ? `<s>${money(p.was)}</s>` : ""}${p.off ? `<span class="off">${esc(p.off)}% ${p.market ? "under eBay" : "off"}</span>` : ""}</div>
+        <p class="why">${esc(p.reason)}</p>
+        <div class="meta">${badge(st)}${esc(tagsOf(p).join(", "))}${p.option ? " · " + esc(p.option) : ""}${p.ts ? " · found " + esc(day(p.ts)) : ""}</div></div>`;
+    }).join("");
+  }
+  const renderAll = () => { renderFeed(); renderPicks(); };
+  $("q").value = state.q; $("sort").value = state.sort;
+  let qt = 0;
+  $("q").addEventListener("input", () => { state.q = $("q").value; clearTimeout(qt); qt = setTimeout(renderAll, 120); });
+  $("sort").addEventListener("change", () => { state.sort = $("sort").value; store("sort", state.sort); renderAll(); });
+
+  function setTab(t) {
+    state.tab = t === "picks" ? "picks" : "alerts"; store("tab", state.tab);
+    for (const b of document.querySelectorAll(".tab")) b.setAttribute("aria-selected", String(b.dataset.tab === state.tab));
+    $("pane-alerts").classList.toggle("hide", state.tab !== "alerts");
+    $("pane-picks").classList.toggle("hide", state.tab !== "picks");
+    $("scoreRow").classList.toggle("hide", state.tab !== "picks");
+    renderAll();
+  }
+  for (const b of document.querySelectorAll(".tab")) b.addEventListener("click", () => setTab(b.dataset.tab));
+  for (const g of document.querySelectorAll(".chips")) {
+    const key = g.dataset.group;
+    const sync = () => { const sel = MULTI.has(key) ? selOf(key) : null; for (const c of g.querySelectorAll(".chip")) c.setAttribute("aria-pressed", String(MULTI.has(key) ? (c.dataset.v === "all" ? !sel : !!sel && sel.has(c.dataset.v)) : c.dataset.v === state[key])); };
+    sync();
+    g.addEventListener("click", ev => { const c = ev.target.closest(".chip"); if (!c) return; if (MULTI.has(key)) { if (c.dataset.v === "all") state[key] = "all"; else { const sel = selOf(key) || new Set(); sel.has(c.dataset.v) ? sel.delete(c.dataset.v) : sel.add(c.dataset.v); state[key] = sel.size ? [...sel].join(",") : "all"; } store(key + "2", state[key]); } else { state[key] = c.dataset.v; store(key, c.dataset.v); } sync(); renderAll(); });
+  }
+  const fmtV = (f, v) => f.u === "$" ? "$" + (Number.isInteger(v) ? v.toLocaleString("en-US") : v.toFixed(2)) : v + "%";
+  const rangeText = (f, r) => r[0] != null && r[1] != null ? `${fmtV(f, r[0])}–${fmtV(f, r[1])}` : r[0] != null ? `${fmtV(f, r[0])}+` : `up to ${fmtV(f, r[1])}`;
+  // Slider stops: dollar ranges step finely at the low end and coarsely above, % off goes by 5s.
+  // A handle pushed all the way to its end means "no limit" on that side.
+  const PSTOPS = [0, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000, 3000];
+  const OSTOPS = Array.from({length: 21}, (_, i) => i * 5);
+  const stopsOf = f => f.u === "$" ? PSTOPS : OSTOPS;
+  const idxLo = (S, v) => { let j = 0; for (let i = 0; i < S.length; i++) if (S[i] <= v) j = i; return j; };
+  const idxHi = (S, v) => { for (let i = 0; i < S.length; i++) if (S[i] >= v) return i; return S.length - 1; };
+  const slider = f => { const n = stopsOf(f).length - 1;
+    return `<div class="sl"><div class="hd"><b id="rl-${f.k}">${esc(f.n)}</b><span id="rv-${f.k}"></span></div><div class="dual" id="d-${f.k}"><div class="trk"></div><div class="fill"></div><input type="range" class="lo" min="0" max="${n}" step="1" value="0" data-k="${f.k}" data-i="0" aria-label="${esc(f.n)} minimum"><input type="range" class="hi" min="0" max="${n}" step="1" value="${n}" data-k="${f.k}" data-i="1" aria-label="${esc(f.n)} maximum"></div></div>`; };
+  $("dealPanel").innerHTML = `<div class="rgrid">${RF.map(slider).join("")}<p class="rhint">Drag either end. All the way left or right means no limit. "$ saved" is original price minus sale price.</p></div><div class="acts"><button type="button" data-act="clear">Clear all</button><button type="button" data-act="done">Done</button></div>`;
+  const syncSlider = f => { const S = stopsOf(f), n = S.length - 1, r = rng[f.k], d = $("d-" + f.k);
+    const lo = r && r[0] != null ? idxLo(S, r[0]) : 0, hi = r && r[1] != null ? idxHi(S, r[1]) : n;
+    const [a, b] = d.querySelectorAll("input"); a.value = lo; b.value = hi;
+    a.classList.toggle("top", lo >= n - 1);
+    d.style.setProperty("--a", lo / n); d.style.setProperty("--b", hi / n);
+    const lab = v => fmtV(f, v) + (v === S[n] ? "+" : "");
+    a.setAttribute("aria-valuetext", lo === 0 ? "No minimum" : fmtV(f, S[lo]));
+    b.setAttribute("aria-valuetext", hi === n ? "No maximum" : fmtV(f, S[hi]));
+    const v = $("rv-" + f.k); v.classList.toggle("on", !!r);
+    v.textContent = !r ? "Any" : lo === 0 ? `up to ${fmtV(f, S[hi])}` : hi === n ? `${fmtV(f, S[lo])}+` : `${fmtV(f, S[lo])} – ${lab(S[hi])}`; };
+  const syncSliders = () => RF.forEach(syncSlider);
+  const paintDeal = () => {
+    const on = RF.filter(f => rng[f.k]);
+    $("dealLabel").textContent = on.length ? `Price & discount · ${on.length}` : "Price & discount";
+    $("dealDD").classList.toggle("on", on.length > 0);
+    $("dealChips").innerHTML = on.map(f => `<button type="button" class="chip x" data-k="${f.k}" aria-label="Remove ${esc(f.n)} filter">${esc(f.c)} ${esc(rangeText(f, rng[f.k]))}<span class="xx" aria-hidden="true">✕</span></button>`).join("");
+  };
+  const saveRng = () => { store("rng", JSON.stringify(rng)); paintDeal(); renderAll(); };
+  let rafId = 0;
+  $("dealPanel").addEventListener("input", ev => { const el = ev.target.closest("input[type=range]"); if (!el) return;
+    const k = el.dataset.k, f = RF.find(x => x.k === k), S = stopsOf(f), n = S.length - 1;
+    const [a, b] = $("d-" + k).querySelectorAll("input");
+    let lo = +a.value, hi = +b.value;
+    if (lo > hi) { if (el === a) lo = hi; else hi = lo; }
+    const r = [lo === 0 ? null : S[lo], hi === n ? null : S[hi]];
+    if (r[0] == null && r[1] == null) delete rng[k]; else rng[k] = r;
+    syncSlider(f); store("rng", JSON.stringify(rng)); paintDeal();
+    cancelAnimationFrame(rafId); rafId = requestAnimationFrame(renderAll); });
+  $("dealPanel").addEventListener("click", ev => { const b = ev.target.closest("button[data-act]"); if (!b) return;
+    if (b.dataset.act === "clear") { rng = {}; syncSliders(); saveRng(); } else $("dealDD").open = false; });
+  $("dealChips").addEventListener("click", ev => { const b = ev.target.closest("button[data-k]"); if (!b) return; delete rng[b.dataset.k];
+    syncSliders(); saveRng(); });
+  syncSliders();
+  paintDeal();
+  setTab(state.tab);
+  renderStatus();
+  $("typePanel").addEventListener("change", ev => { const cb = ev.target.closest("input"); if (!cb) return; const sel = typeSel() || new Set(); cb.checked ? sel.add(cb.value) : sel.delete(cb.value); state.pType = sel.size ? [...sel].join(",") : "all"; store("pType2", state.pType); renderAll(); });
+  $("typePanel").addEventListener("click", ev => { const b = ev.target.closest("button[data-act]"); if (!b) return; if (b.dataset.act === "clear") { state.pType = "all"; store("pType2", "all"); renderAll(); } else $("typeDD").open = false; });
+  document.addEventListener("click", ev => { for (const id of ["typeDD", "dealDD"]) if ($(id).open && !$(id).contains(ev.target)) $(id).open = false; });
+  for (const id of ["typeDD", "dealDD"]) $(id).addEventListener("toggle", () => { if ($(id).open) for (const o of ["typeDD", "dealDD"]) if (o !== id) $(o).open = false; });
+
+  (async () => {
+    // Public copy: data.json is encrypted with the shared password (PBKDF2 + AES-GCM) and decrypted here.
+    const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    let blob = null;
+    async function open(pw) {
+      if (!blob) { const r = await fetch("data.json?t=" + Date.now(), {cache: "no-store"}); if (!r.ok) throw new Error("fetch"); blob = await r.json(); }
+      const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+      const key = await crypto.subtle.deriveKey({name: "PBKDF2", salt: b64(blob.salt), iterations: blob.iter, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+      const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(blob.iv)}, key, b64(blob.ct));
+      return JSON.parse(new TextDecoder().decode(pt));
+    }
+    function show(data) {
+      for (const x of STORES) statusOf[x.k] = (data.meta || {})[x.doc] || null;
+      eventDocs = (data.events || []).map(e => ({data: () => e}));
+      pickDocs = (data.picks || []).sort((a, b) => (b.score || 0) - (a.score || 0)).map(p => ({data: () => p}));
+      eventsLoaded = picksLoaded = true;
+      renderStatus(); renderAll();
+      $("last").textContent += data.generated ? ` Updated ${when(data.generated)}.` : "";
+      $("gate").remove();
+    }
+    async function tryPw(pw, quiet) {
+      try { const d = await open(pw); store("pw", pw); show(d); return true; }
+      catch (e) { if (!quiet) $("gateMsg").textContent = e.message === "fetch" ? "Couldn't load the data. Try again in a minute." : "That password didn't work."; return false; }
+    }
+    $("gateForm").addEventListener("submit", ev => { ev.preventDefault(); $("gateMsg").textContent = ""; tryPw($("pw").value, false); });
+    const saved = store("pw");
+    if (!(saved && await tryPw(saved, true))) $("pw").focus();
+  })();
+}
+</script>
+</body>
+</html>
