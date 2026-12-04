@@ -180,7 +180,7 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:bala
     <div id="feed"></div>
   </section>
   <section id="pane-picks" role="tabpanel" aria-labelledby="tab-picks" class="hide">
-    <p class="note">Items I think are worth buying for vintage '90s MTB work and flips: tools you'd use, 26" tires and tubes, cables, saddles, posts, grips, pedals, bags, cages. Score blends how useful it is to you with how deep the discount is. For Gringineer, which rarely discounts, the “discount” is a rough comparison with typical eBay prices. Prices are from when the item was found, so check the link for current stock.</p>
+    <p class="note">Items I think are worth buying for vintage '90s MTB work and flips: tools you'd use, 26" tires and tubes, cables, saddles, posts, grips, pedals, bags, cages. Score blends how useful it is to you with how deep the discount is. For Gringineer and Vinted, which don't run sales, the “discount” is a rough comparison with typical eBay prices. Prices are from when the item was found, so check the link for current stock.</p>
     <div id="picks"></div>
   </section>
 </div></main>
@@ -199,6 +199,7 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:bala
     {k: "veloorange", n: "Velo Orange", doc: "status_veloorange", c: "#f07a1a", ink: true},
     {k: "treefort", n: "Tree Fort", doc: "status_treefort", c: "#f2c616", ink: true},
     {k: "gringineer", n: "Gringineer", doc: "status_gringineer", c: "#a6d12c", ink: true, listings: true},
+    {k: "vinted", n: "Vinted", doc: "status_vinted", c: "#007782", listings: true, note: "Newest Vinted listings in bike parts and accessories & tools; every new one is scored, and only good ones show up, under Picks"},
     {k: "rei", n: "REI", doc: "status_rei", c: "#22893a"},
     {k: "jenson", n: "Jenson USA", doc: "status_jenson", c: "#0d9488"},
     {k: "cambria", n: "Cambria", doc: "status_cambria", c: "#38bdf8", ink: true},
@@ -272,7 +273,7 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:bala
     const short = ts => { const d = new Date(ts); if (isNaN(d)) return "?"; const t = d.toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"}); return d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString(undefined, {month: "short", day: "numeric"}) + " " + t; };
     $("strip").innerHTML = STORES.map(x => { const s = statusOf[x.k];
       const bad = s && s.last_error && (!s.ts || s.last_error_ts > s.ts);
-      return `<div class="sc${bad ? " bad" : ""}" style="${cv(x.k)}" title="${s ? esc(x.listings ? (s.listed_in_stock ?? "?") + " items listed; alerts on new listings, restocks and price cuts" : (s.buyable_sale_options ?? "?") + " buyable sale options") : ""}"><b title="${esc(x.n)}">${esc(x.s || x.n)}</b><span class="big">${s ? esc(s.products_with_buyable_sale ?? "–") : "–"}</span><small>${!s ? "not checked yet" : bad ? "check failed" : esc(short(s.ts))}</small></div>`; }).join("");
+      return `<div class="sc${bad ? " bad" : ""}" style="${cv(x.k)}" title="${s ? esc(x.note ? x.note : x.listings ? (s.listed_in_stock ?? "?") + " items listed; alerts on new listings, restocks and price cuts" : (s.buyable_sale_options ?? "?") + " buyable sale options") : ""}"><b title="${esc(x.n)}">${esc(x.s || x.n)}</b><span class="big">${s ? esc(s.products_with_buyable_sale ?? "–") : "–"}</span><small>${!s ? "not checked yet" : bad ? "check failed" : esc(short(s.ts))}</small></div>`; }).join("");
     const errs = STORES.filter(x => { const s = statusOf[x.k]; return s && s.last_error && (!s.ts || s.last_error_ts > s.ts); });
     $("errs").innerHTML = errs.map(x => `<div class="err">${esc(x.n)}'s latest check had a problem (${esc(when(statusOf[x.k].last_error_ts))}): ${esc(statusOf[x.k].last_error)}. Its previous snapshot was kept, so nothing is missed.</div>`).join("");
     $("last").textContent = "Big number = sale items you can buy now at each shop (time = last check).";
