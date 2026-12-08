@@ -19,7 +19,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;letter-spacing:.01em}
-.top{color:var(--ink);padding:clamp(20px,3vw,36px) max(5vw,16px);border-bottom:1px solid var(--line);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 .22 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),repeating-radial-gradient(circle at 96% 8%,transparent 0 36px,var(--contour) 37.5px,transparent 39px 40px),var(--hdr)}
+.top{color:var(--ink);padding:clamp(20px,3vw,36px) max(5vw,16px);border-bottom:1px solid var(--line);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 .22 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),repeating-radial-gradient(circle at var(--cx,96%) var(--cy,8%),transparent 0 36px,var(--contour) 37.5px,transparent 39px 40px),var(--hdr)}
 .wrap{max-width:860px;margin:0 auto}
 h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
 .brand{display:flex;align-items:center;gap:.22em}.brand .logo{width:1.02em;height:1.02em;flex:none;margin-top:-.06em;overflow:visible}
@@ -216,6 +216,12 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:bala
   const SBY = Object.fromEntries(STORES.map(x => [x.k, x]));
   // Header strip: the six longer names on the first row, the seven shorter ones on the second.
   const STRIP = ["veloorange", "gringineer", "jenson", "cambria", "bicyclewarehouse", "365cycles", "trek", "treefort", "vinted", "rei", "universal", "racycles", "incycle"].map(k => SBY[k]);
+  // Header rings: center the background's concentric circles on the bell's dome, wherever it sits.
+  const ring = () => { const top = document.querySelector(".top"), logo = document.querySelector(".brand .logo"); if (!top || !logo) return;
+    const t = top.getBoundingClientRect(), l = logo.getBoundingClientRect(); if (!l.width) return;
+    top.style.setProperty("--cx", (l.left - t.left + l.width * .5).toFixed(1) + "px"); top.style.setProperty("--cy", (l.top - t.top + l.height * .5).toFixed(1) + "px"); };
+  ring(); try { new ResizeObserver(ring).observe(document.querySelector(".top")); } catch (e) { addEventListener("resize", ring); }
+  if (document.fonts) document.fonts.ready.then(ring);
   const storeOf = x => SBY[x] ? x : "trek";
   const STORE = Object.fromEntries(STORES.map(x => [x.k, x.n]));
   const cv = k => `--c:${SBY[k].c}` + (SBY[k].white ? ";--o:#8f8f8f" : ";--o:transparent");
