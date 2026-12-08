@@ -65,18 +65,23 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:bala
 .score{display:inline-block;font:700 14px/1 Inter,system-ui,sans-serif;border-radius:4px;padding:3px 7px;margin-right:6px;background:light-dark(#e9f6ee,#16301f);color:var(--back);vertical-align:1px}
 .fresh{font-size:12px;font-weight:600;border-radius:4px;padding:1px 6px;margin-left:6px;background:var(--new);color:var(--bg)}
 .hide,#scoreRow.hide{display:none}
-.strip{display:grid;grid-template-columns:repeat(42,minmax(0,1fr));gap:8px;margin-top:16px}
+.strip{display:grid;grid-template-columns:repeat(42,minmax(0,1fr));gap:6px;margin-top:16px}
 .strip .sc{grid-column:span 7}.strip .sc:nth-child(n+7){grid-column:span 6}
 @media(max-width:820px){.strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.strip .sc,.strip .sc:nth-child(n+7){grid-column:auto;padding:6px 8px}.strip .sc small{flex-basis:100%;margin-left:0;text-align:left}.strip .sc .big{font-size:22px}.strip .sc b{font-size:12px;white-space:normal}}
 @media(max-width:330px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.sc{background:var(--statbg);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:7px 10px;backdrop-filter:blur(2px);display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.sc{background:var(--statbg);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:7px 8px 7px 9px;backdrop-filter:blur(2px);display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
 .sc b{flex-basis:100%;font:600 13px/1.2 Inter,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sc .big{font-size:26px;line-height:1}
-.sc small{margin-left:auto;font-size:12px;color:var(--mute);text-align:right;white-space:nowrap}
+.strip .sc:nth-child(n+7) .big.l4{font-size:22px}
+@media(min-width:821px) and (max-width:920px){.strip .sc small{flex-basis:100%;margin-left:0;text-align:left}}
+.sc small{margin-left:auto;font-size:11px;color:var(--mute);text-align:right;white-space:nowrap}
 .sc.bad small{color:light-dark(#b42318,#ff8a80)}
 .filters{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:2px 14px;margin:0 0 16px}
 .frow{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0}
 .frow+.frow{border-top:1px solid var(--line)}
+.fline{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.fline .dd{position:static}
+.fline .inl{display:inline-flex;align-items:center;gap:8px;margin-left:4px}
 .flab{font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
 .filters .chip,.filters .dd summary{background:var(--bg)}
 .filters .chip[aria-pressed=true]{background:var(--ink)}
@@ -169,12 +174,10 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:bala
   <div class="filters">
     <div class="frow"><label class="flab" for="q">Search</label><div class="srch"><input id="q" type="search" placeholder="Words in the title, e.g. Shimano" autocomplete="off" spellcheck="false"><select id="sort" aria-label="Sort"><option value="def">Default order</option><option value="new">Newest</option><option value="now">Lowest price</option><option value="nowd">Highest price</option><option value="off">Biggest % off</option><option value="save">Biggest $ saved</option></select></div></div>
     <div class="frow"><span class="flab" id="lab-as">Shops</span><div class="chips stores" data-group="aStore" aria-labelledby="lab-as"></div></div>
-    <div class="frow"><span class="flab">Type</span><div><details class="dd" id="typeDD"><summary><span id="typeLabel">All product types</span><span class="caret" aria-hidden="true">▾</span></summary><div class="panel" id="typePanel" role="group" aria-label="Product types"></div></details></div></div>
-    <div class="frow"><span class="flab" id="lab-deal">Deal</span><div class="actv" role="group" aria-labelledby="lab-deal"><details class="dd" id="dealDD"><summary><span id="dealLabel">Price &amp; discount</span><span class="caret" aria-hidden="true">▾</span></summary><div class="panel deal" id="dealPanel" role="group" aria-label="Price and discount ranges"></div></details><span class="actv" id="dealChips"></span></div></div>
-    <div class="frow" id="scoreRow"><span class="flab" id="lab-sc">Score</span><div class="chips seg" data-group="pMin" aria-labelledby="lab-sc"><button class="chip" data-v="0" aria-pressed="false">All picks</button><button class="chip" data-v="7" aria-pressed="true">Strong (7+)</button><button class="chip" data-v="8" aria-pressed="false">Top (8+)</button></div></div>
+    <div class="frow"><span class="flab">Filter</span><div class="fline"><details class="dd" id="typeDD"><summary><span id="typeLabel">All product types</span><span class="caret" aria-hidden="true">▾</span></summary><div class="panel" id="typePanel" role="group" aria-label="Product types"></div></details><span class="actv" role="group" aria-label="Price and discount"><details class="dd" id="dealDD"><summary><span id="dealLabel">Price &amp; discount</span><span class="caret" aria-hidden="true">▾</span></summary><div class="panel deal" id="dealPanel" role="group" aria-label="Price and discount ranges"></div></details><span class="actv" id="dealChips"></span></span><span class="inl" id="scoreRow"><span class="flab" id="lab-sc">Score</span><div class="chips seg" data-group="pMin" aria-labelledby="lab-sc"><button class="chip" data-v="0" aria-pressed="false">All picks</button><button class="chip" data-v="7" aria-pressed="true">Strong (7+)</button><button class="chip" data-v="8" aria-pressed="false">Top (8+)</button></div></span></div></div>
   </div>
   <div class="tabs" role="tablist" aria-label="Views">
-    <button class="tab" role="tab" id="tab-alerts" aria-controls="pane-alerts" aria-selected="true" data-tab="alerts">Sale alerts</button>
+    <button class="tab" role="tab" id="tab-alerts" aria-controls="pane-alerts" aria-selected="true" data-tab="alerts">Activity feed</button>
     <button class="tab" role="tab" id="tab-picks" aria-controls="pane-picks" aria-selected="false" data-tab="picks">Picks for you<span class="n" id="pickN"></span></button>
   </div>
   <section id="pane-alerts" role="tabpanel" aria-labelledby="tab-alerts">
@@ -275,7 +278,7 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:bala
     const short = ts => { const d = new Date(ts); if (isNaN(d)) return "?"; const t = d.toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"}); return d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString(undefined, {month: "short", day: "numeric"}) + " " + t; };
     $("strip").innerHTML = STRIP.map(x => { const s = statusOf[x.k];
       const bad = s && s.last_error && (!s.ts || s.last_error_ts > s.ts);
-      return `<div class="sc${bad ? " bad" : ""}" style="${cv(x.k)}" title="${s ? esc(x.note ? x.note : x.listings ? (s.listed_in_stock ?? "?") + " items listed; alerts on new listings, restocks and price cuts" : (s.buyable_sale_options ?? "?") + " buyable sale options") : ""}"><b title="${esc(x.n)}">${esc(x.s || x.n)}</b><span class="big">${s ? esc(s.products_with_buyable_sale ?? "–") : "–"}</span><small>${!s ? "not checked yet" : bad ? "check failed" : esc(short(s.ts))}</small></div>`; }).join("");
+      return `<div class="sc${bad ? " bad" : ""}" style="${cv(x.k)}" title="${s ? esc(x.note ? x.note : x.listings ? (s.listed_in_stock ?? "?") + " items listed; alerts on new listings, restocks and price cuts" : (s.buyable_sale_options ?? "?") + " buyable sale options") : ""}"><b title="${esc(x.n)}">${esc(x.s || x.n)}</b><span class="big${s && String(s.products_with_buyable_sale ?? "").length > 3 ? " l4" : ""}">${s ? esc(s.products_with_buyable_sale ?? "–") : "–"}</span><small>${!s ? "not checked yet" : bad ? "check failed" : esc(short(s.ts))}</small></div>`; }).join("");
     const errs = STORES.filter(x => { const s = statusOf[x.k]; return s && s.last_error && (!s.ts || s.last_error_ts > s.ts); });
     $("errs").innerHTML = errs.map(x => `<div class="err">${esc(x.n)}'s latest check had a problem (${esc(when(statusOf[x.k].last_error_ts))}): ${esc(statusOf[x.k].last_error)}. Its previous snapshot was kept, so nothing is missed.</div>`).join("");
     $("last").textContent = "Big number = sale items you can buy now at each shop (time = last check).";
