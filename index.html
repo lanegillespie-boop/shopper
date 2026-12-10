@@ -50,6 +50,10 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:bala
 .st.trek{background:var(--trek);color:#fff}.st.incycle{background:var(--inc);color:var(--bg)}
 .store .st{font-size:16px;padding:2px 10px}
 .k.back{background:var(--back);color:var(--bg)}.k.drop{background:var(--drop);color:var(--bg)}
+.tag.ended{opacity:.55}.tag.ended .price .big{text-decoration:line-through}
+.price .live{margin-top:3px;font:600 12px Inter,system-ui,sans-serif}
+.price .gone{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--line);color:var(--ink)}
+.price .nowp{color:var(--ink)}.price .nowp.lower{color:var(--new)}
 .empty{border:1px dashed var(--line);border-radius:10px;padding:22px;color:var(--mute)}
 .err{background:light-dark(#fde8ea,#3a1418);border-radius:10px;padding:12px 14px;margin:0 0 18px}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 16px;overflow-x:auto}
@@ -227,6 +231,12 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:bala
   const cv = k => `--c:${SBY[k].c}` + (SBY[k].white ? ";--o:#8f8f8f" : ";--o:transparent");
   const badge = k => `<span class="badge${SBY[k].ink ? " ink" : ""}" style="${cv(k)}">${esc(STORE[k])}</span>`;
   const statusOf = {};
+  // Each run records, for products behind recent alerts and picks, the lowest price still buyable (0 = no longer on sale, null = not seen that run).
+  let lrt = 0;
+  const liveOf = (st, pid) => { const L = statusOf[st] && statusOf[st].live; return L && pid != null ? L[String(pid)] : undefined; };
+  const isEnded = (st, pid) => liveOf(st, pid) === 0;
+  const liveTag = (st, pid, now) => { const v = liveOf(st, pid); if (v === 0) return `<span class="gone" title="No longer on sale or sold out as of the last check">Ended</span>`;
+    if (typeof v === "number" && v > 0 && typeof now === "number" && v !== now) return `<span class="nowp${v < now ? " lower" : ""}" title="Lowest price on sale now, as of the last check">Now from ${money(v)}</span>`; return ""; };
   const MULTI = new Set(["aStore"]);
   const selOf = key => state[key] === "all" ? null : new Set(state[key].split(",").filter(Boolean));
   const inSel = (key, k) => { const s = selOf(key); return !s || s.has(k); };
@@ -302,8 +312,9 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:bala
     const best = items.reduce((a, b) => (b.now ?? 1e12) < (a.now ?? 1e12) ? b : a);
     const kinds = [...new Set(items.map(i => i.kind))].map(k => `<span class="k ${esc(k)}">${esc(kindName(st, k))}</span>`).join("");
     const opts = items.map(i => esc(i.label || "One size") + (i.kind === "drop" && i.prev ? ` (was ${money(i.prev)})` : "")).join(", ");
-    return `<div class="tag"${ts ? ` style="${cv(st)}"` : ""}><div><a href="${esc(safeUrl(g.url))}" target="_blank" rel="noopener">${esc(g.name)}</a></div>
-      <div class="price"><span class="big">${money(best.now)}</span>${best.was ? `<s>${money(best.was)}</s>` : ""}${best.off ? `<span class="off">${esc(best.off)}% off</span>` : ""}</div>
+    const lt = liveTag(st, g.pid, best.now);
+    return `<div class="tag${isEnded(st, g.pid) ? " ended" : ""}"${ts ? ` style="${cv(st)}"` : ""}><div><a href="${esc(safeUrl(g.url))}" target="_blank" rel="noopener">${esc(g.name)}</a></div>
+      <div class="price"><span class="big">${money(best.now)}</span>${best.was ? `<s>${money(best.was)}</s>` : ""}${best.off ? `<span class="off">${esc(best.off)}% off</span>` : ""}${lt ? `<div class="live">${lt}</div>` : ""}</div>
       <div class="meta">${ts ? badge(st) : ""}${kinds}${opts} · ${esc(alertTags(g).join(", "))}${ts ? " · " + esc(when(ts)) : ""}</div></div>`;
   };
   function renderFeed() {
@@ -357,13 +368,15 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:bala
     const tsel = typeSel();
     const list = base.filter(p => !tsel || tagsOf(p).some(t => tsel.has(t)))
       .sort(SORTS[state.sort] ? (a, b) => SORTS[state.sort](a, b) || (b.score || 0) - (a.score || 0) : (a, b) => (b.score || 0) - (a.score || 0) || (b.off || 0) - (a.off || 0));
+    list.sort((a, b) => isEnded(storeOf(a.store), a.pid) - isEnded(storeOf(b.store), b.pid));
     if (!list.length) { $("picks").innerHTML = `<div class="empty">${all.length ? (qWords().length ? `No picks match “${esc(state.q.trim())}” with these filters.` : "No picks match these filters. Try “All picks” or widen the % off range.") : "No picks yet."}</div>`; return; }
     const recent = Date.now() - 3 * 864e5;
     $("picks").innerHTML = list.map(p => {
       const st = storeOf(p.store);
       const isNew = p.source !== "backfill" && new Date(p.ts).getTime() > recent;
-      return `<div class="tag pick" style="${cv(st)}"><div><span class="score" title="Score out of 10">${esc(Number(p.score).toFixed(1))}</span><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.name)}</a>${isNew ? `<span class="fresh">New</span>` : ""}</div>
-        <div class="price"><span class="big">${money(p.now)}</span>${p.market ? `<span class="mk">≈ ${money(p.market)} on eBay</span>` : p.was ? `<s>${money(p.was)}</s>` : ""}${p.off ? `<span class="off">${esc(p.off)}% ${p.market ? "under eBay" : "off"}</span>` : ""}</div>
+      const lt = liveTag(st, p.pid, p.now);
+      return `<div class="tag pick${isEnded(st, p.pid) ? " ended" : ""}" style="${cv(st)}"><div><span class="score" title="Score out of 10">${esc(Number(p.score).toFixed(1))}</span><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.name)}</a>${isNew ? `<span class="fresh">New</span>` : ""}</div>
+        <div class="price"><span class="big">${money(p.now)}</span>${p.market ? `<span class="mk">≈ ${money(p.market)} on eBay</span>` : p.was ? `<s>${money(p.was)}</s>` : ""}${p.off ? `<span class="off">${esc(p.off)}% ${p.market ? "under eBay" : "off"}</span>` : ""}${lt ? `<div class="live">${lt}</div>` : ""}</div>
         <p class="why">${esc(p.reason)}</p>
         <div class="meta">${badge(st)}${esc(tagsOf(p).join(", "))}${p.option ? " · " + esc(p.option) : ""}${p.ts ? " · found " + esc(day(p.ts)) : ""}</div></div>`;
     }).join("");
