@@ -54,6 +54,8 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:bala
 .price .live{margin-top:3px;font:600 12px Inter,system-ui,sans-serif}
 .price .gone{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--line);color:var(--ink)}
 .price .nowp{color:var(--ink)}.price .nowp.lower{color:var(--new)}
+.reset{margin-left:auto;appearance:none;border:0;background:none;color:var(--mute);font:500 14px/1.2 Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:5px 4px}
+.reset:hover{color:var(--ink)}.reset:focus-visible{outline:2px solid var(--drop);outline-offset:2px}
 .empty{border:1px dashed var(--line);border-radius:10px;padding:22px;color:var(--mute)}
 .err{background:light-dark(#fde8ea,#3a1418);border-radius:10px;padding:12px 14px;margin:0 0 18px}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 16px;overflow-x:auto}
@@ -184,7 +186,7 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:bala
   <div class="filters">
     <div class="frow"><label class="flab" for="q">Search</label><div class="srch"><input id="q" type="search" placeholder="Words in the title, e.g. Shimano" autocomplete="off" spellcheck="false"><select id="sort" aria-label="Sort"><option value="def">Default order</option><option value="new">Newest</option><option value="now">Lowest price</option><option value="nowd">Highest price</option><option value="off">Biggest % off</option><option value="save">Biggest $ saved</option></select></div></div>
     <div class="frow"><span class="flab" id="lab-as">Shops</span><div class="chips stores" data-group="aStore" aria-labelledby="lab-as"></div></div>
-    <div class="frow"><span class="flab">Filter</span><div class="fline"><details class="dd" id="typeDD"><summary><span id="typeLabel">All product types</span><span class="caret" aria-hidden="true">▾</span></summary><div class="panel" id="typePanel" role="group" aria-label="Product types"></div></details><span class="actv" role="group" aria-label="Price and discount"><details class="dd" id="dealDD"><summary><span id="dealLabel">Price &amp; discount</span><span class="caret" aria-hidden="true">▾</span></summary><div class="panel deal" id="dealPanel" role="group" aria-label="Price and discount ranges"></div></details><span class="actv" id="dealChips"></span></span><span class="inl" id="scoreRow"><span class="flab" id="lab-sc">Score</span><div class="chips seg" data-group="pMin" aria-labelledby="lab-sc"><button class="chip" data-v="0" aria-pressed="false">All picks</button><button class="chip" data-v="7" aria-pressed="true">Strong (7+)</button><button class="chip" data-v="8" aria-pressed="false">Top (8+)</button></div></span></div></div>
+    <div class="frow"><span class="flab">Filter</span><div class="fline"><details class="dd" id="typeDD"><summary><span id="typeLabel">All product types</span><span class="caret" aria-hidden="true">▾</span></summary><div class="panel" id="typePanel" role="group" aria-label="Product types"></div></details><span class="actv" role="group" aria-label="Price and discount"><details class="dd" id="dealDD"><summary><span id="dealLabel">Price &amp; discount</span><span class="caret" aria-hidden="true">▾</span></summary><div class="panel deal" id="dealPanel" role="group" aria-label="Price and discount ranges"></div></details><span class="actv" id="dealChips"></span></span><span class="inl" id="scoreRow"><span class="flab" id="lab-sc">Score</span><div class="chips seg" data-group="pMin" aria-labelledby="lab-sc"><button class="chip" data-v="0" aria-pressed="false">All picks</button><button class="chip" data-v="7" aria-pressed="true">Strong (7+)</button><button class="chip" data-v="8" aria-pressed="false">Top (8+)</button></div></span><button type="button" class="reset" id="resetF">Reset filters</button></div></div>
     <div class="frow hide" id="ageRow"><label class="flab" for="ageLo">Added</label><div class="age"><div class="dual" id="d-age"><div class="trk"></div><div class="fill"></div><input type="range" class="hi" id="ageLo" min="0" max="10" step="1" value="10" aria-label="Added or price-dropped within"></div><span class="val" id="ageV">Any time</span><p class="rhint">Picks added, or marked down again, within this many days. All the way right shows every pick.</p></div></div>
   </div>
   <div class="tabs" role="tablist" aria-label="Views">
@@ -467,6 +469,14 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:bala
   syncAge();
   $("ageLo").addEventListener("input", () => { const i = +$("ageLo").value; state.pDays = i >= AGE.length ? "any" : String(AGE[i]); store("pDays", state.pDays); syncAge();
     cancelAnimationFrame(rafId); rafId = requestAnimationFrame(renderPicks); });
+  // Reset: search, sort, shops, product types, price & discount, score and "Added" all go back to their defaults.
+  $("resetF").addEventListener("click", () => {
+    Object.assign(state, { q: "", sort: "def", aStore: "all", pType: "all", pMin: "7", pDays: "any" }); rng = {};
+    for (const [k, v] of [["sort", "def"], ["aStore2", "all"], ["pType2", "all"], ["pMin", "7"], ["pDays", "any"], ["rng", "{}"]]) store(k, v);
+    $("q").value = ""; $("sort").value = "def"; $("typeDD").open = false; $("dealDD").open = false;
+    for (const g of document.querySelectorAll(".chips")) { const key = g.dataset.group; for (const c of g.querySelectorAll(".chip")) c.setAttribute("aria-pressed", String(MULTI.has(key) ? c.dataset.v === "all" : c.dataset.v === state[key])); }
+    syncSliders(); paintDeal(); syncAge(); renderAll();
+  });
   setTab(state.tab);
   renderStatus();
   $("typePanel").addEventListener("change", ev => { const cb = ev.target.closest("input"); if (!cb) return; const sel = typeSel() || new Set(); cb.checked ? sel.add(cb.value) : sel.delete(cb.value); state.pType = sel.size ? [...sel].join(",") : "all"; store("pType2", state.pType); renderAll(); });
