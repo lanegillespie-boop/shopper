@@ -297,14 +297,16 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:bala
   }
   let eventDocs = [], pickDocs = [], eventsLoaded = false, picksLoaded = false;
 
+  // Big number per shop: sale items buyable now; Gringineer: items listed; Vinted: new listings found in the last check.
+  const bigOf = (x, s) => x.k === "vinted" ? (s.alerts ? s.alerts.new : null) : x.listings ? s.listed_in_stock : s.products_with_buyable_sale;
   function renderStatus() {
     const short = ts => { const d = new Date(ts); if (isNaN(d)) return "?"; const t = d.toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"}); return d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString(undefined, {month: "short", day: "numeric"}) + " " + t; };
     $("strip").innerHTML = STRIP.map(x => { const s = statusOf[x.k];
       const bad = s && s.last_error && (!s.ts || s.last_error_ts > s.ts);
-      return `<div class="sc${bad ? " bad" : ""}" style="${cv(x.k)}" title="${s ? esc(x.note ? x.note : x.listings ? (s.listed_in_stock ?? "?") + " items listed; alerts on new listings, restocks and price cuts" : (s.buyable_sale_options ?? "?") + " buyable sale options") : ""}"><b title="${esc(x.n)}">${esc(x.s || x.n)}</b><span class="big${s && String(s.products_with_buyable_sale ?? "").length > 3 ? " l4" : ""}">${s ? esc(s.products_with_buyable_sale ?? "–") : "–"}</span><small>${!s ? "not checked yet" : bad ? "check failed" : esc(short(s.ts))}</small></div>`; }).join("");
+      return `<div class="sc${bad ? " bad" : ""}" style="${cv(x.k)}" title="${s ? esc(x.note ? x.note : x.listings ? (s.listed_in_stock ?? "?") + " items listed; alerts on new listings, restocks and price cuts" : (s.buyable_sale_options ?? "?") + " buyable sale options") : ""}"><b title="${esc(x.n)}">${esc(x.s || x.n)}</b><span class="big${s && String(bigOf(x, s) ?? "").length > 3 ? " l4" : ""}">${s ? esc(bigOf(x, s) ?? "–") : "–"}</span><small>${!s ? "not checked yet" : bad ? "check failed" : esc(short(s.ts))}</small></div>`; }).join("");
     const errs = STORES.filter(x => { const s = statusOf[x.k]; return s && s.last_error && (!s.ts || s.last_error_ts > s.ts); });
     $("errs").innerHTML = errs.map(x => `<div class="err">${esc(x.n)}'s latest check had a problem (${esc(when(statusOf[x.k].last_error_ts))}): ${esc(statusOf[x.k].last_error)}. Its previous snapshot was kept, so nothing is missed.</div>`).join("");
-    $("last").textContent = "Big number = sale items you can buy now at each shop (time = last check).";
+    $("last").textContent = "Big number = sale items you can buy now at each shop; Gringineer: items listed; Vinted: new listings in the last check (time = last check).";
   }
   const storeChips = g => { g.innerHTML = `<button class="chip" data-v="all">All shops</button>` + STORES.map(x => `<button class="chip s${x.ink ? " ink" : ""}" style="${cv(x.k)}" data-v="${x.k}">${esc(x.n)}</button>`).join(""); };
   for (const g of document.querySelectorAll(".chips.stores")) storeChips(g);
